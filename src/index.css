@@ -1,0 +1,100 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+@import url("leaflet/dist/leaflet.css");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#root {
+  /* Use dynamic viewport on mobile so the layout follows the
+     show/hide of the browser chrome and never gets cut off. */
+  height: 100dvh;
+  margin: 0;
+  background: #000;
+  color: #e5e7eb;
+  font-family: "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Honor the iOS notch / home-indicator. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Prevent iOS double-tap zoom on tappable buttons & links. */
+button,
+a {
+  touch-action: manipulation;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Subtle grid background used by the map panels */
+.grid-bg {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+.pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid currentColor;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Leaflet map gets pushed underneath custom DOM overlays. We disable
+   default Leaflet outlines and hide attribution chrome to keep the map
+   visually quiet inside our dark UI shell. The map is non-interactive so
+   pointer events fall through to overlay click handlers.
+
+   `isolation: isolate` is critical: Leaflet's internal panes use
+   z-index 200-700, and without our own stacking context those would
+   paint *over* the drone/markers (which sit at z-20-50 in the parent
+   stacking context). Isolate keeps Leaflet's z-indices contained. */
+.leaflet-container {
+  background: #0a0d14;
+  outline: none;
+  cursor: inherit;
+  pointer-events: none;
+  isolation: isolate;
+  z-index: 0;
+}
+.leaflet-control-container {
+  display: none;
+}
+.leaflet-tile-pane {
+  /* Slightly mute the tile colors so the marker UI pops. */
+  filter: saturate(1.1) brightness(0.95);
+}
+
